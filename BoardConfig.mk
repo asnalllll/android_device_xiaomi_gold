@@ -141,7 +141,6 @@ TARGET_COPY_OUT_SYSTEM_EXT := system_ext
 
 # Platform
 TARGET_BOARD_PLATFORM := mt6833
-BOARD_SHIPPING_API_LEVEL := 30
 
 # Props
 TARGET_VENDOR_PROP += $(DEVICE_PATH)/prop/vendor.prop
@@ -164,16 +163,22 @@ VENDOR_SECURITY_PATCH := 2026-02-01
 
 # vintf
 DEVICE_MANIFEST_FILE := $(DEVICE_PATH)/manifest.xml
-DEVICE_MATRIX_FILE := $(DEVICE_PATH)/compatibility_matrix.xml
+ODM_MANIFEST_SKUS := iron_gl iron_p_gl
+ODM_MANIFEST_IRON_GL_FILES := $(DEVICE_PATH)/configs/vintf/manifest_nfc.xml
+ODM_MANIFEST_IRON_P_GL_FILES := $(DEVICE_PATH)/configs/vintf/manifest_nfc.xml
+DEVICE_MATRIX_FILE := hardware/mediatek/vintf/mediatek_compatibility_matrix_aidl.xml
 DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += \
     hardware/xiaomi/vintf/xiaomi_framework_compatibility_matrix.xml \
     hardware/mediatek/vintf/mediatek_framework_compatibility_matrix.xml \
     $(DEVICE_PATH)/configs/vintf/dolby_framework_compatibility_matrix.xml
 
 # WiFi
+BOARD_WLAN_DEVICE := MediaTek
 WPA_SUPPLICANT_VERSION := VER_0_8_X
 BOARD_WPA_SUPPLICANT_DRIVER := NL80211
+BOARD_WPA_SUPPLICANT_PRIVATE_LIB := lib_driver_cmd_mtk
 BOARD_HOSTAPD_DRIVER := NL80211
+BOARD_HOSTAPD_PRIVATE_LIB := lib_driver_cmd_mtk
 WIFI_DRIVER_FW_PATH_PARAM := "/dev/wmtWifi"
 WIFI_DRIVER_FW_PATH_STA := "STA"
 WIFI_DRIVER_FW_PATH_AP := "AP"
@@ -186,6 +191,10 @@ WIFI_HIDL_UNIFIED_SUPPLICANT_SERVICE_RC_ENTRY := true
 
 # Reserve space for gapps
 include vendor/lineage/config/BoardConfigReservedSize.mk
+
+# LK
+AB_OTA_PARTITIONS += \
+    lk
 
 # Verified Boot
 AB_OTA_PARTITIONS += \

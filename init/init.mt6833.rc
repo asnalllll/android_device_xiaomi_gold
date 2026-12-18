@@ -1,6 +1,7 @@
 # MTK platform .rc configure
 
-import /vendor/etc/init/hw/init.connectivity.rc
+import /vendor/etc/init/hw/init_connectivity.rc
+import /vendor/etc/init/hw/init.connectivity.common.rc
 import /vendor/etc/init/hw/init.mt6833.usb.rc
 import /vendor/etc/init/hw/init.mtkgki.rc
 import /vendor/etc/init/hw/init.project.rc
@@ -799,10 +800,6 @@ on boot
     chown root radio /proc/net/nf_conntrack_expect
     chown root radio /proc/net/netfilter/nfnetlink_log
     chown root radio /proc/net/netfilter/nfnetlink_queue
-
-# WMT proc
-    chown shell system /proc/driver/wmt_dbg
-    chown shell system /proc/driver/wmt_aee
 
 # define device for EMCSMDLOGGER
     chown system radio /dev/ttyGS3

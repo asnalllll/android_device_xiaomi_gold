@@ -72,12 +72,17 @@ AB_OTA_POSTINSTALL_CONFIG += \
     POSTINSTALL_OPTIONAL_vendor=true
 
 # Shipping API level
+BOARD_SHIPPING_API_LEVEL := 30
 PRODUCT_SHIPPING_API_LEVEL := 33
 
 # Audio
 PRODUCT_PACKAGES += \
     audio.bluetooth.default \
-    audio_policy.stub
+    audio_policy.stub \
+    libaudiopolicyconfigxml_mtk_vendor \
+    libaudiotoolkit_vendor \
+    libbluetooth_mtk_pure \
+    libnbaio_mono
 
 PRODUCT_PACKAGES += \
     MtkInCallService
@@ -117,7 +122,8 @@ PRODUCT_COPY_FILES += \
 
 # Bluetooth
 PRODUCT_PACKAGES += \
-    android.hardware.bluetooth-service.mediatek
+    android.hardware.bluetooth-service.mediatek \
+    libbt-vendor
 
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.bluetooth.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.bluetooth.xml \
@@ -205,7 +211,8 @@ PRODUCT_COPY_FILES += \
 
 # Dolby
 PRODUCT_PACKAGES += \
-    XiaomiDolby
+    XiaomiDolby \
+    vendor.dolby.media.c2-default-service-dax
 
 # Hotword enrollment
 PRODUCT_COPY_FILES += \
@@ -218,13 +225,12 @@ PRODUCT_PACKAGES += \
     vendor.lineage.health-service.default
 
 # Charging control
-$(call soong_config_set,lineage_health,charging_control_charging_path,/sys/class/power_supply/battery/input_suspend)
-$(call soong_config_set,lineage_health,charging_control_charging_enabled,0)
-$(call soong_config_set,lineage_health,charging_control_charging_disabled,1)
-$(call soong_config_set_bool,lineage_health,charging_control_supports_bypass,false)
+$(call soong_config_set,lineage_health,charging_control_charging_path,/sys/class/power_supply/battery/battery_charging_enabled)
 
 # Init
 PRODUCT_PACKAGES += \
+    fstab.enableswap \
+    init.cgroup.rc \
     init.mt6833.rc \
     init.project.rc \
     init.project.recovery.rc \
@@ -240,6 +246,8 @@ PRODUCT_COPY_FILES += \
 
 # Kernel module loading
 PRODUCT_PACKAGES += \
+    init.insmod.mt6833.cfg \
+    init.insmod.sh \
     init.mtkgki.rc
 
 # Keymint
@@ -266,6 +274,39 @@ PRODUCT_PACKAGES += \
 # Media
 PRODUCT_COPY_FILES += \
     $(call find-copy-subdir-files,*,$(DEVICE_PATH)/configs/media,$(TARGET_COPY_OUT_VENDOR)/etc)
+
+PRODUCT_PACKAGES += \
+    android.hardware.media.c2-mediatek
+
+PRODUCT_PACKAGES += \
+    libcodec2.vendor \
+    libcodec2_aidl.vendor \
+    libcodec2_hal_common.vendor \
+    libcodec2_hidl@1.0.vendor \
+    libcodec2_hidl@1.1.vendor \
+    libcodec2_hidl@1.2.vendor \
+    libcodec2_hidl_plugin \
+    libcodec2_soft_common.vendor \
+    libcodec2_vndk.vendor \
+    libsfplugin_ccodec_utils.vendor \
+    libstagefright_aidl_bufferpool2.vendor \
+    libstagefright_bufferpool@2.0.1.vendor \
+    libstagefright_bufferqueue_helper.vendor \
+    libstagefright_foundation.vendor
+
+# NFC
+NFC_SKUS := iron_gl iron_p_gl
+
+PRODUCT_COPY_FILES += \
+    $(foreach sku,$(NFC_SKUS), \
+        $(foreach f,android.hardware.secure_element@1.2-service-mediatek.rc init.stnfc.rc nfc-service-st.rc, \
+            $(DEVICE_PATH)/init/nfc/$(f):$(TARGET_COPY_OUT_ODM)/etc/init/$(sku)/$(f)) \
+        $(foreach f,android.hardware.nfc.hce.xml android.hardware.nfc.hcef.xml android.hardware.nfc.uicc.xml android.hardware.nfc.xml android.hardware.se.omapi.uicc.xml, \
+            frameworks/native/data/etc/$(f):$(TARGET_COPY_OUT_ODM)/etc/permissions/sku_$(sku)/$(f)))
+
+# NVRAM
+PRODUCT_PACKAGES += \
+    libnvram_sec
 
 # Overlays
 ENABLE_VENDOR_RIL_SERVICE := true
@@ -313,6 +354,9 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PACKAGES += \
     init.modem.rc \
     android.hardware.telephony.ims.prebuilt.xml
+
+PRODUCT_PACKAGES += \
+    libmnl.vendor
 
 PRODUCT_PACKAGES += \
     GoldNrDc
@@ -368,7 +412,12 @@ PRODUCT_SOONG_NAMESPACES += \
     hardware/mediatek \
     hardware/mediatek/libion_mtk \
     hardware/mediatek/libmtkperf_client \
+    hardware/mediatek/wlan/wifi_hal \
     hardware/xiaomi
+
+# TEE
+PRODUCT_PACKAGES += \
+    miteelog
 
 # Thermal
 PRODUCT_PACKAGES += \
@@ -407,14 +456,13 @@ PRODUCT_PACKAGES += \
     android.hardware.vibrator-service.mediatek
 
 # WiFi
-$(call soong_config_set_bool,mediatek_wifi_hal,use_pre_baklava_qpr0_struct,true)
-
 PRODUCT_PACKAGES += \
     android.hardware.wifi-service \
     hostapd \
+    libwifi-hal-mediatek \
     wlan_assistant \
     wpa_supplicant \
-    libwifi-hal-wrapper
+    wpa_supplicant.conf
 
 PRODUCT_PACKAGES += \
     init.connectivity.common.rc \
